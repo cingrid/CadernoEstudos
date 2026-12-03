@@ -19,5 +19,5 @@ export const projetos = [
 
 export const certificacoes = [
   { nome: 'Oracle Java SE 21 Developer', codigo: '1Z0-830 · estudando', cor: '#ffd6d6' },
-  { nome: 'AWS Certified Cloud Practitioner', codigo: 'CLF-C02', cor: '#ffe3c7' },
+  { nome: 'Microsoft Certified: Azure Fundamentals', codigo: 'AZ-900', cor: '#d6f2f7' },
 ]
