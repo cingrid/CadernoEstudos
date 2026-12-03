@@ -95,3 +95,16 @@ a.cartao:hover { transform: translateY(-2px); color: inherit; }
 .check { display: flex; gap: 12px; align-items: flex-start; margin-top: 10px; }
 .check input { margin-top: 6px; width: 18px; height: 18px; }
 .aula-nav { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--borda); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 15px; }
+
+.sobre-topo { padding-block: 80px 64px; display: flex; flex-wrap: wrap; align-items: center; gap: 56px; }
+.foto { width: 260px; height: 260px; flex: none; border: 1px solid var(--borda); border-radius: 16px; overflow: hidden; }
+.foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sobre-topo h1 { margin: 0; font-size: 48px; line-height: 1.1; letter-spacing: -0.03em; }
+.sobre-corpo { padding-bottom: 64px; display: flex; flex-wrap: wrap; gap: 56px; }
+.sobre-corpo h2 { margin: 0 0 20px; font-size: 28px; letter-spacing: -0.02em; }
+.passo { display: flex; gap: 20px; padding-block: 16px; border-top: 1px solid var(--borda); }
+.passo .quando { flex: none; width: 96px; padding-top: 3px; }
+.passo strong { display: block; font-size: 16px; font-weight: 600; }
+.passo p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-size: 14px; padding: 6px 12px; border: 1px solid var(--borda); border-radius: 999px; background: var(--fundo-2); }
