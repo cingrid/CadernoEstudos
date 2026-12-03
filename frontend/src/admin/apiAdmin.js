@@ -1,3 +1,6 @@
+import { upload } from '@vercel/blob/client'
+import { paraSlug } from './slug'
+
 export class ErroApi extends Error {
   constructor(status) {
     super(`Erro ${status}`)
@@ -40,3 +43,19 @@ export const buscar = (id, signal) => chamar(`${base}/${id}`, { signal })
 export const criar = (dados) => chamar(base, { metodo: 'POST', corpo: dados })
 export const salvar = (id, dados) => chamar(`${base}/${id}`, { metodo: 'PUT', corpo: dados })
 export const excluir = (id) => chamar(`${base}/${id}`, { metodo: 'DELETE' })
+
+export const TAMANHO_MAXIMO = 500 * 1024 * 1024 // o mesmo limite do back-end
+
+// O arquivo vai do navegador direto para o Vercel Blob; o back-end só gera o token.
+export async function enviarArquivo(arquivo, aoProgredir) {
+  const ponto = arquivo.name.lastIndexOf('.')
+  const nome = paraSlug(ponto > 0 ? arquivo.name.slice(0, ponto) : arquivo.name) || 'arquivo'
+  const extensao = ponto > 0 ? arquivo.name.slice(ponto + 1).toLowerCase() : ''
+  return upload(`midia/${nome.slice(0, 80)}.${extensao}`, arquivo, {
+    access: 'public',
+    handleUploadUrl: '/api/admin/midia/token',
+    headers: { 'X-XSRF-TOKEN': await tokenCsrf() },
+    multipart: arquivo.size > 20 * 1024 * 1024,
+    onUploadProgress: ({ percentage }) => aoProgredir?.(Math.round(percentage)),
+  })
+}

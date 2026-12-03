@@ -3,12 +3,9 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { buscar, criar, excluir, salvar } from './apiAdmin'
 import { nomeDoTipo } from '../api'
 import EditorVisual from './EditorVisual'
+import { paraSlug } from './slug'
 
 const vazia = { tipo: 'POST', status: 'RASCUNHO', titulo: '', slug: '', resumo: '', conteudo: '' }
-
-const paraSlug = (texto) =>
-  texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 200)
 
 const mensagemDeErro = (e) => ({
   400: 'Confira os campos: título, slug e conteúdo são obrigatórios, e o slug só aceita letras minúsculas, números e hífens.',

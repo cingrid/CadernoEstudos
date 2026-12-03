@@ -1,6 +1,10 @@
+import { useRef, useState } from 'react'
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { Markdown } from '@tiptap/markdown'
+import { Midia } from './MidiaNode.js'
+import { enviarArquivo, TAMANHO_MAXIMO } from './apiAdmin'
+import { idDoYoutube } from '../midia'
 
 const extensoes = [
   StarterKit.configure({
@@ -8,9 +12,18 @@ const extensoes = [
     link: { openOnClick: false, autolink: true },
   }),
   Markdown,
+  Midia,
 ]
 
+const tiposDeArquivo = {
+  imagem: 'image/jpeg,image/png,image/webp,image/gif,image/avif',
+  audio: 'audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,audio/webm,.mp3,.m4a',
+  video: 'video/mp4,video/webm,video/quicktime',
+}
+
 export default function EditorVisual({ valor, aoMudar }) {
+  const seletor = useRef(null)
+  const [envio, setEnvio] = useState(null)
   const editor = useEditor({
     extensions: extensoes,
     content: valor,
@@ -46,6 +59,43 @@ export default function EditorVisual({ valor, aoMudar }) {
     else cadeia.setLink({ href: endereco.trim() }).run()
   }
 
+  function escolherArquivo(tipo) {
+    seletor.current.accept = tiposDeArquivo[tipo]
+    seletor.current.value = ''
+    seletor.current.click()
+  }
+
+  async function aoEscolherArquivo(evento) {
+    const arquivo = evento.target.files[0]
+    if (!arquivo) return
+    if (arquivo.size > TAMANHO_MAXIMO) {
+      setEnvio({ erro: `O arquivo tem ${Math.round(arquivo.size / 1024 / 1024)} MB; o limite é 500 MB.` })
+      return
+    }
+    setEnvio({ nome: arquivo.name, porcentagem: 0 })
+    try {
+      const blob = await enviarArquivo(arquivo, (porcentagem) => setEnvio({ nome: arquivo.name, porcentagem }))
+      const descricao = arquivo.name.replace(/\.[^.]+$/, '')
+      editor.chain().focus().setImage({ src: blob.url, alt: descricao }).run()
+      setEnvio(null)
+    } catch {
+      setEnvio({ erro: `Não foi possível enviar "${arquivo.name}". Confira se o BLOB_READ_WRITE_TOKEN está configurado no back-end e tente de novo.` })
+    }
+  }
+
+  function inserirYoutube() {
+    const endereco = window.prompt('Endereço do vídeo no YouTube')
+    if (!endereco) return
+    if (!idDoYoutube(endereco.trim())) {
+      setEnvio({ erro: 'Esse endereço não parece ser de um vídeo do YouTube.' })
+      return
+    }
+    editor.chain().focus().setImage({ src: endereco.trim(), alt: 'Vídeo do YouTube' }).run()
+    setEnvio(null)
+  }
+
+  const enviando = envio && !envio.erro
+
   const botoes = [
     ['B', 'Negrito', ativo.negrito, () => editor.chain().focus().toggleBold().run(), { fontWeight: 700 }],
     ['I', 'Itálico', ativo.italico, () => editor.chain().focus().toggleItalic().run(), { fontStyle: 'italic' }],
@@ -67,12 +117,26 @@ export default function EditorVisual({ valor, aoMudar }) {
             className={ligado ? 'ferramenta ligada' : 'ferramenta'} style={estilo}
             onMouseDown={(e) => e.preventDefault()} onClick={acao}>{rotulo}</button>
         ))}
+        <span className="separador" />
+        {[['Imagem', 'imagem'], ['Áudio', 'audio'], ['Vídeo', 'video']].map(([rotulo, tipo]) => (
+          <button key={tipo} type="button" className="ferramenta" title={`Enviar ${rotulo.toLowerCase()}`} disabled={enviando}
+            onClick={() => escolherArquivo(tipo)}>{rotulo}</button>
+        ))}
+        <button type="button" className="ferramenta" title="Vídeo do YouTube" onClick={inserirYoutube}>YouTube</button>
+        <input ref={seletor} type="file" hidden onChange={aoEscolherArquivo} />
         <span style={{ marginLeft: 'auto' }} />
         <button type="button" className="ferramenta" title="Desfazer" aria-label="Desfazer" disabled={!ativo.podeDesfazer}
           onClick={() => editor.chain().focus().undo().run()}>↶</button>
         <button type="button" className="ferramenta" title="Refazer" aria-label="Refazer" disabled={!ativo.podeRefazer}
           onClick={() => editor.chain().focus().redo().run()}>↷</button>
       </div>
+      {envio && (
+        <div className={envio.erro ? 'envio erro-envio' : 'envio'} role="status">
+          {envio.erro ?? `Enviando ${envio.nome}… ${envio.porcentagem}%`}
+          {envio.erro && <button type="button" className="link-botao" onClick={() => setEnvio(null)} style={{ marginLeft: 12 }}>fechar</button>}
+          {!envio.erro && <span className="progresso"><span style={{ width: `${envio.porcentagem}%` }} /></span>}
+        </div>
+      )}
       <EditorContent editor={editor} />
     </div>
   )

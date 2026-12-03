@@ -152,3 +152,15 @@ button.botao:disabled { opacity: .5; cursor: default; }
 .ferramenta:disabled { opacity: .35; cursor: default; }
 .editor-visual { min-height: 480px; margin: 0; padding: 8px 24px 24px; outline: none; }
 .editor-visual > :first-child { margin-top: 16px; }
+
+.midia { display: block; max-width: 100%; margin: 24px 0; border-radius: 8px; }
+audio.midia { width: 100%; }
+video.midia { width: 100%; background: #000; }
+.midia-youtube { aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
+.midia-youtube iframe { width: 100%; height: 100%; border: 0; display: block; }
+.editor-visual .ProseMirror-selectednode { outline: 3px solid var(--link); outline-offset: 2px; }
+.separador { width: 1px; align-self: stretch; margin: 4px 6px; background: var(--borda); }
+.envio { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--borda); font-size: 14px; color: var(--texto-2); }
+.erro-envio { background: #fdecea; color: var(--texto); }
+.progresso { flex: 1 1 160px; height: 6px; border-radius: 999px; background: var(--borda); overflow: hidden; }
+.progresso span { display: block; height: 100%; background: var(--link); transition: width .2s; }

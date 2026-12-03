@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import Markdown from 'react-markdown'
+import Midia from '../components/Midia'
 import { buscarPublicacao, formatarData, nomeDoTipo, NaoEncontrado } from '../api'
 
 const LinkMarkdown = ({ href, children }) =>
@@ -48,7 +49,7 @@ export default function Publicacao() {
       <h1>{p.titulo}</h1>
       {p.resumo && <p className="lead">{p.resumo}</p>}
       <article className="markdown">
-        <Markdown components={{ a: LinkMarkdown }}>{p.conteudo}</Markdown>
+        <Markdown components={{ a: LinkMarkdown, img: Midia }}>{p.conteudo}</Markdown>
       </article>
       <nav className="aula-nav">{voltar}</nav>
     </main>
