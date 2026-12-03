@@ -1,17 +1,36 @@
-import { Link } from 'react-router'
-import { consumer as curso, formatos } from '../data/cursos'
+import { Link, useParams } from 'react-router'
+import Markdown from 'react-markdown'
+import { buscarCurso } from '../api'
+import { formatos } from '../data/cursos'
+import useApi from '../hooks/useApi'
 
 const dois = (n) => String(n).padStart(2, '0')
 
 export default function Curso() {
+  const { slug } = useParams()
+  const { carregando, erro, dados: curso } = useApi(slug, (signal) => buscarCurso(slug, signal))
+
+  if (carregando) return <main className="container hero"><p className="texto-3">Carregando…</p></main>
+  if (erro) {
+    return (
+      <main className="container hero">
+        <h1>{erro === 'nao-encontrado' ? 'Curso não encontrado' : 'Algo deu errado'}</h1>
+        <p className="lead">{erro === 'nao-encontrado' ? 'Este endereço não existe.' : 'Não foi possível carregar o curso agora.'}{' '}
+          <Link to="/" style={{ color: 'var(--link)' }}>Voltar ao início</Link></p>
+      </main>
+    )
+  }
+
+  const primeiro = curso.modulos.find((m) => m.disponivel)
+
   return (
     <main>
       <section className="container hero" style={{ paddingBottom: 64 }}>
-        <p className="eyebrow">{curso.stack}</p>
+        {curso.stack && <p className="eyebrow">{curso.stack}</p>}
         <h1 style={{ maxWidth: 820 }}>{curso.titulo}</h1>
-        <p className="lead" style={{ maxWidth: 720 }}>{curso.resumo}</p>
+        {curso.resumo && <p className="lead" style={{ maxWidth: 720 }}>{curso.resumo}</p>}
         <div className="botoes">
-          <Link to={`/cursos/${curso.slug}/1`} className="botao">Começar pelo Módulo 1</Link>
+          {primeiro && <Link to={`/cursos/${curso.slug}/${primeiro.numero}`} className="botao">Começar pelo Módulo {primeiro.numero}</Link>}
           <Link to="#modulos" className="botao botao-2">Ver todos os módulos</Link>
         </div>
       </section>
@@ -30,7 +49,7 @@ export default function Curso() {
               </div>
               <div style={{ padding: '16px 20px 20px' }}>
                 <h3>{m.titulo}</h3>
-                <p>{m.desc}</p>
+                {m.descricao && <p>{m.descricao}</p>}
               </div>
             </Link>
           ))}
@@ -53,19 +72,12 @@ export default function Curso() {
         </div>
       </section>
 
-      <section className="container" style={{ paddingBlock: 72, display: 'flex', flexWrap: 'wrap', gap: 48 }}>
-        <div style={{ flex: '1 1 420px' }}>
-          <h2 style={{ margin: 0, fontSize: 32, letterSpacing: '-0.02em' }}>O projeto</h2>
-          <p className="texto-2" style={{ margin: '16px 0 0', fontSize: 17, lineHeight: 1.6 }}>Um sistema de cadastro publica o evento “cliente atualizou endereço” num tópico. O consumer lê a mensagem, valida e atualiza o cliente no CRM. O que não dá para processar vai para a Dead Letter Queue, com o motivo registrado.</p>
-        </div>
-        <pre className="codigo" style={{ flex: '1 1 420px' }}>{`cadastro ──► tópico ──► subscription
-                            │
-                            ▼
-                  address-sync-consumer
-                     │            │
-                     ▼            ▼
-                CRM (PATCH)   Dead Letter Queue`}</pre>
-      </section>
+      {curso.sobre && (
+        <section className="container curso-sobre" style={{ paddingBlock: 72 }}>
+          <h2>O projeto</h2>
+          <Markdown components={{ pre: ({ children }) => <pre className="codigo">{children}</pre> }}>{curso.sobre}</Markdown>
+        </section>
+      )}
     </main>
   )
 }

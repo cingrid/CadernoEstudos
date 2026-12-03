@@ -1,13 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
-import Markdown from 'react-markdown'
-import Midia from '../components/Midia'
+import Conteudo from '../components/Conteudo'
 import { buscarPublicacao, formatarData, nomeDoTipo, NaoEncontrado } from '../api'
-
-const LinkMarkdown = ({ href, children }) =>
-  href?.startsWith('http')
-    ? <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>
-    : <a href={href}>{children}</a>
 
 export default function Publicacao() {
   const { slug } = useParams()
@@ -49,7 +43,7 @@ export default function Publicacao() {
       <h1>{p.titulo}</h1>
       {p.resumo && <p className="lead">{p.resumo}</p>}
       <article className="markdown">
-        <Markdown components={{ a: LinkMarkdown, img: Midia }}>{p.conteudo}</Markdown>
+        <Conteudo>{p.conteudo}</Conteudo>
       </article>
       <nav className="aula-nav">{voltar}</nav>
     </main>

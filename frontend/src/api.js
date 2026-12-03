@@ -13,6 +13,12 @@ export const listarPublicacoes = ({ pagina = 0, tamanho = 10 }, signal) =>
 export const buscarPublicacao = (slug, signal) =>
   buscar(`/api/publicacoes/${encodeURIComponent(slug)}`, signal)
 
+export const buscarCurso = (slug, signal) =>
+  buscar(`/api/cursos/${encodeURIComponent(slug)}`, signal)
+
+export const buscarAula = (slug, numero, signal) =>
+  buscar(`/api/cursos/${encodeURIComponent(slug)}/modulos/${encodeURIComponent(numero)}`, signal)
+
 export const formatarData = (iso) =>
   new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
 

@@ -2,9 +2,10 @@ import { upload } from '@vercel/blob/client'
 import { paraSlug } from './slug'
 
 export class ErroApi extends Error {
-  constructor(status) {
+  constructor(status, detalhe) {
     super(`Erro ${status}`)
     this.status = status
+    this.detalhe = detalhe // o motivo que o back-end escreveu (campo "detail" do Problem Details)
   }
 }
 
@@ -28,7 +29,10 @@ async function chamar(caminho, { metodo = 'GET', corpo, signal } = {}) {
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
     signal,
   })
-  if (!resposta.ok) throw new ErroApi(resposta.status)
+  if (!resposta.ok) {
+    const problema = await resposta.json().catch(() => null)
+    throw new ErroApi(resposta.status, problema?.detail)
+  }
   return resposta.status === 204 ? null : resposta.json()
 }
 
@@ -37,12 +41,28 @@ export const sair = () => chamar('/api/auth/sair', { metodo: 'POST' })
 export const quemSou = (signal) => chamar('/api/admin/eu', { signal })
 
 const base = '/api/admin/publicacoes'
-export const listar = ({ status, pagina }, signal) =>
-  chamar(`${base}?pagina=${pagina}${status ? `&status=${status}` : ''}`, { signal })
+export const listar = ({ status, tipo, pagina, tamanho = 20 }, signal) =>
+  chamar(`${base}?${new URLSearchParams({ pagina, tamanho, ...(status && { status }), ...(tipo && { tipo }) })}`, { signal })
 export const buscar = (id, signal) => chamar(`${base}/${id}`, { signal })
 export const criar = (dados) => chamar(base, { metodo: 'POST', corpo: dados })
 export const salvar = (id, dados) => chamar(`${base}/${id}`, { metodo: 'PUT', corpo: dados })
 export const excluir = (id) => chamar(`${base}/${id}`, { metodo: 'DELETE' })
+
+// Todas as aulas, para escolher qual vai em cada módulo (de 50 em 50).
+export async function listarAulas(signal) {
+  const aulas = []
+  for (let pagina = 0; ; pagina++) {
+    const dados = await listar({ tipo: 'AULA', pagina, tamanho: 50 }, signal)
+    aulas.push(...dados.itens)
+    if (pagina + 1 >= dados.totalPaginas) return aulas
+  }
+}
+
+const cursos = '/api/admin/cursos'
+export const listarCursos = (signal) => chamar(cursos, { signal })
+export const buscarCurso = (id, signal) => chamar(`${cursos}/${id}`, { signal })
+export const criarCurso = (dados) => chamar(cursos, { metodo: 'POST', corpo: dados })
+export const salvarCurso = (id, dados) => chamar(`${cursos}/${id}`, { metodo: 'PUT', corpo: dados })
 
 export const TAMANHO_MAXIMO = 500 * 1024 * 1024 // o mesmo limite do back-end
 

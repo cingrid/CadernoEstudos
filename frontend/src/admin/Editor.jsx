@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { buscar, criar, excluir, salvar } from './apiAdmin'
 import { nomeDoTipo } from '../api'
 import EditorVisual from './EditorVisual'
@@ -22,7 +22,8 @@ export default function EditorDaRota() {
 function Editor({ id }) {
   const navigate = useNavigate()
   const { state } = useLocation()
-  const [form, setForm] = useState(id ? null : vazia)
+  const [params] = useSearchParams()
+  const [form, setForm] = useState(id ? null : { ...vazia, tipo: params.get('tipo') === 'AULA' ? 'AULA' : vazia.tipo })
   const [slugManual, setSlugManual] = useState(Boolean(id))
   const [aviso, setAviso] = useState(state?.aviso ?? null)
   const [erro, setErro] = useState(null)

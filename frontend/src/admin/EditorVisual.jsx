@@ -15,6 +15,12 @@ const extensoes = [
   Midia,
 ]
 
+// Modelos dos blocos interativos. No site, ```quiz e ```checklist viram componentes (ver src/blocos.js).
+const modelos = {
+  quiz: 'Escreva a pergunta aqui?\n( ) Opção errada\n(x) Opção certa\n( ) Outra opção errada\ncerto: O que aparece para quem acertou.\nerrado: A dica para quem errou.',
+  checklist: 'Primeiro item\nSegundo item\nTerceiro item',
+}
+
 const tiposDeArquivo = {
   imagem: 'image/jpeg,image/png,image/webp,image/gif,image/avif',
   audio: 'audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,audio/webm,.mp3,.m4a',
@@ -96,6 +102,10 @@ export default function EditorVisual({ valor, aoMudar }) {
 
   const enviando = envio && !envio.erro
 
+  function inserirBloco(linguagem) {
+    editor.chain().focus().insertContent({ type: 'codeBlock', attrs: { language: linguagem }, content: [{ type: 'text', text: modelos[linguagem] }] }).run()
+  }
+
   const botoes = [
     ['B', 'Negrito', ativo.negrito, () => editor.chain().focus().toggleBold().run(), { fontWeight: 700 }],
     ['I', 'Itálico', ativo.italico, () => editor.chain().focus().toggleItalic().run(), { fontStyle: 'italic' }],
@@ -123,6 +133,9 @@ export default function EditorVisual({ valor, aoMudar }) {
             onClick={() => escolherArquivo(tipo)}>{rotulo}</button>
         ))}
         <button type="button" className="ferramenta" title="Vídeo do YouTube" onClick={inserirYoutube}>YouTube</button>
+        <span className="separador" />
+        <button type="button" className="ferramenta" title="Pergunta de múltipla escolha (quiz)" onClick={() => inserirBloco('quiz')}>Pergunta</button>
+        <button type="button" className="ferramenta" title="Lista para marcar (checkpoint)" onClick={() => inserirBloco('checklist')}>Checklist</button>
         <input ref={seletor} type="file" hidden onChange={aoEscolherArquivo} />
         <span style={{ marginLeft: 'auto' }} />
         <button type="button" className="ferramenta" title="Desfazer" aria-label="Desfazer" disabled={!ativo.podeDesfazer}
