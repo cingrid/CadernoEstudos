@@ -5,7 +5,7 @@ export default function Home() {
   return (
     <main>
       <section className="container hero">
-        <p className="eyebrow">Java · Spring Boot · AWS · Flutter</p>
+        <p className="eyebrow">Java · Spring Boot · Azure · Flutter</p>
         <h1>Caderno de estudos</h1>
         <p className="lead">Onde organizo o que estudo: cursos que eu mesma escrevo a partir de problemas reais, os projetos da pós e a preparação para certificações. Tudo com código aberto no GitHub.</p>
       </section>
@@ -72,7 +72,7 @@ export default function Home() {
 
       <section id="certificacoes" className="container secao" style={{ paddingTop: 0, paddingBottom: 72 }}>
         <h2 style={{ marginBottom: 8 }}>Certificações</h2>
-        <p className="texto-3" style={{ margin: '0 0 24px' }}>Ordem de estudo: Java → AWS → Flutter</p>
+        <p className="texto-3" style={{ margin: '0 0 24px' }}>Ordem de estudo: Java → Azure → Flutter</p>
         <div className="grade" style={{ '--min': '300px' }}>
           {certificacoes.map((c) => (
             <div key={c.nome} className="cartao cert">
