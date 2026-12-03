@@ -9,6 +9,10 @@ public interface PublicacaoRepository extends JpaRepository<Publicacao, Long> {
 
     Page<Publicacao> findByStatus(Status status, Pageable pageable);
 
+    Page<Publicacao> findByTipo(Tipo tipo, Pageable pageable);
+
+    Page<Publicacao> findByTipoAndStatus(Tipo tipo, Status status, Pageable pageable);
+
     Optional<Publicacao> findBySlugAndStatus(String slug, Status status);
 
     boolean existsBySlug(String slug);

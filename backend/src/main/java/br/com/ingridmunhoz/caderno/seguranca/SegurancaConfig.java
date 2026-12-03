@@ -70,7 +70,8 @@ class SegurancaConfig {
     SecurityFilterChain filtros(HttpSecurity http, JwtDecoder jwtDecoder) throws Exception {
         http
             .authorizeHttpRequests(regras -> regras
-                .requestMatchers(HttpMethod.GET, "/api/ping", "/api/publicacoes", "/api/publicacoes/*").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/ping", "/api/publicacoes", "/api/publicacoes/*",
+                        "/api/cursos", "/api/cursos/*", "/api/cursos/*/modulos/*").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/sair").permitAll()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated())

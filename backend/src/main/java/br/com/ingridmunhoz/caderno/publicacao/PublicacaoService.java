@@ -17,8 +17,11 @@ class PublicacaoService {
     }
 
     @Transactional(readOnly = true)
-    Page<Publicacao> listar(Status status, Pageable pedido) {
-        return status == null ? repository.findAll(pedido) : repository.findByStatus(status, pedido);
+    Page<Publicacao> listar(Tipo tipo, Status status, Pageable pedido) {
+        if (tipo == null) {
+            return status == null ? repository.findAll(pedido) : repository.findByStatus(status, pedido);
+        }
+        return status == null ? repository.findByTipo(tipo, pedido) : repository.findByTipoAndStatus(tipo, status, pedido);
     }
 
     @Transactional(readOnly = true)

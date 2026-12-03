@@ -24,11 +24,12 @@ class PublicacaoAdminController {
 
     @GetMapping
     Pagina<PublicacaoAdminResumo> listar(
+            @RequestParam(required = false) Tipo tipo,
             @RequestParam(required = false) Status status,
             @RequestParam(defaultValue = "0") @Min(0) int pagina,
             @RequestParam(defaultValue = "20") @Min(1) @Max(50) int tamanho) {
         var pedido = PageRequest.of(pagina, tamanho, EDITADAS_POR_ULTIMO_PRIMEIRO);
-        return Pagina.de(service.listar(status, pedido).map(PublicacaoAdminResumo::de));
+        return Pagina.de(service.listar(tipo, status, pedido).map(PublicacaoAdminResumo::de));
     }
 
     @GetMapping("/{id}")
