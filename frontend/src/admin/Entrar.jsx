@@ -17,7 +17,10 @@ export default function Entrar() {
       await entrar(dados.get('usuario'), dados.get('senha'))
       navigate(state?.volta ?? '/admin', { replace: true })
     } catch (e) {
-      setErro(e.status === 401 ? 'Usuário ou senha incorretos.' : 'Não foi possível entrar agora.')
+      setErro({
+        401: 'Usuário ou senha incorretos.',
+        429: 'Muitas tentativas erradas. Espere 15 minutos e tente de novo.',
+      }[e.status] ?? 'Não foi possível entrar agora.')
       setEnviando(false)
     }
   }
