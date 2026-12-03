@@ -1,4 +1,5 @@
-import { Link, useParams } from 'react-router'
+import { useEffect } from 'react'
+import { Link, useLocation, useParams } from 'react-router'
 import { buscarAula } from '../api'
 import { titulosDoTexto } from '../blocos'
 import { paraSlug } from '../admin/slug'
@@ -10,6 +11,14 @@ const dois = (n) => String(n).padStart(2, '0')
 export default function Aula() {
   const { slug, numero } = useParams()
   const { carregando, erro, dados: aula } = useApi(`${slug}/${numero}`, (signal) => buscarAula(slug, numero, signal))
+  const { hash } = useLocation()
+  const carregou = Boolean(aula)
+
+  // Link direto para uma parte (ex.: /cursos/consumer/1#4-exercicio): rola quando o conteúdo chega.
+  useEffect(() => {
+    if (carregou && hash) document.getElementById(decodeURIComponent(hash.slice(1)))?.scrollIntoView()
+  }, [carregou, hash])
+
   const voltar = <Link to={`/cursos/${slug}`} style={{ color: 'var(--link)' }}>Voltar ao curso</Link>
 
   if (carregando) return <main className="container hero"><p className="texto-3">Carregando…</p></main>

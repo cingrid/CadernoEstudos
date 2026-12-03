@@ -7,6 +7,7 @@ import Curso from './pages/Curso'
 import Aula from './pages/Aula'
 import Publicacao from './pages/Publicacao'
 import ListaDePublicacoes from './pages/Publicacoes'
+import Busca from './pages/Busca'
 
 // O painel só é baixado quando alguém abre /admin: os visitantes não carregam o editor.
 const AdminLayout = lazy(() => import('./admin/AdminLayout'))
@@ -27,6 +28,7 @@ export default function App() {
         <Route path="/cursos/:slug/:numero" element={<Aula />} />
         <Route path="/publicacoes" element={<ListaDePublicacoes />} />
         <Route path="/publicacoes/:slug" element={<Publicacao />} />
+        <Route path="/busca" element={<Busca />} />
       </Route>
       <Route path="/admin/entrar" element={<Suspense fallback={carregando}><Entrar /></Suspense>} />
       <Route path="/admin" element={<Suspense fallback={carregando}><AdminLayout /></Suspense>}>

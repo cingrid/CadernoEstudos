@@ -71,7 +71,7 @@ class SegurancaConfig {
         http
             .authorizeHttpRequests(regras -> regras
                 .requestMatchers(HttpMethod.GET, "/api/ping", "/api/publicacoes", "/api/publicacoes/*",
-                        "/api/cursos", "/api/cursos/*", "/api/cursos/*/modulos/*").permitAll()
+                        "/api/cursos", "/api/cursos/*", "/api/cursos/*/modulos/*", "/api/busca").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/sair").permitAll()
                 .requestMatchers("/error").permitAll()
                 .anyRequest().authenticated())

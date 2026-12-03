@@ -21,7 +21,10 @@ export const buscarCurso = (slug, signal) =>
 export const buscarAula = (slug, numero, signal) =>
   buscar(`/api/cursos/${encodeURIComponent(slug)}/modulos/${encodeURIComponent(numero)}`, signal)
 
+export const buscarNoSite = (termo, signal) =>
+  buscar(`/api/busca?${new URLSearchParams({ q: termo })}`, signal)
+
 export const formatarData = (iso) =>
   new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
 
-export const nomeDoTipo = { AULA: 'Aula', POST: 'Post', PROJETO: 'Projeto', NOTA: 'Nota' }
+export const nomeDoTipo = { AULA: 'Aula', POST: 'Post', PROJETO: 'Projeto', NOTA: 'Nota', CURSO: 'Curso' }
