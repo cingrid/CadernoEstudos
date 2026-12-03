@@ -1,11 +1,7 @@
 import { Link } from 'react-router'
-import { listarCursos } from '../api'
-import useApi from '../hooks/useApi'
 
 // Os cursos vêm da API; sem capa, o cartão usa o topo azul do desenho original.
-export default function CursosDaHome() {
-  const { dados: cursos } = useApi('cursos', listarCursos)
-
+export default function CursosDaHome({ cursos }) {
   return (cursos ?? []).map((c) => (
     <Link key={c.slug} to={`/cursos/${c.slug}`} className="cartao">
       {c.capa && <img src={c.capa} alt="" className="curso-capa" loading="lazy" />}

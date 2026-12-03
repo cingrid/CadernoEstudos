@@ -70,6 +70,12 @@ export const moduloDaAula = (id, signal) => chamar(modulo(id), { signal }).then(
 export const ligarAula = (id, cursoId, numero) => chamar(modulo(id), { metodo: 'PUT', corpo: { cursoId, numero } })
 export const soltarAula = (id) => chamar(modulo(id), { metodo: 'DELETE' })
 
+// Página inicial: cada lista é salva inteira, na ordem em que está.
+const site = '/api/admin/site'
+export const salvarPos = (lista) => chamar(`${site}/pos`, { metodo: 'PUT', corpo: lista })
+export const salvarProjetos = (lista) => chamar(`${site}/projetos`, { metodo: 'PUT', corpo: lista })
+export const salvarCertificacoes = (lista) => chamar(`${site}/certificacoes`, { metodo: 'PUT', corpo: lista })
+
 export const TAMANHO_MAXIMO = 500 * 1024 * 1024 // o mesmo limite do back-end
 
 // O arquivo vai do navegador direto para o Vercel Blob; o back-end só gera o token.

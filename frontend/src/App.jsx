@@ -16,6 +16,7 @@ const ListaAdmin = lazy(() => import('./admin/ListaAdmin'))
 const EditorDaRota = lazy(() => import('./admin/Editor'))
 const ListaCursos = lazy(() => import('./admin/ListaCursos'))
 const EditorCurso = lazy(() => import('./admin/EditorCurso'))
+const EditorDoSite = lazy(() => import('./admin/EditorDoSite'))
 const carregando = <main className="container hero"><p className="texto-3">Carregando…</p></main>
 
 export default function App() {
@@ -38,6 +39,7 @@ export default function App() {
         <Route path="cursos" element={<ListaCursos />} />
         <Route path="cursos/novo" element={<EditorCurso />} />
         <Route path="cursos/:id" element={<EditorCurso />} />
+        <Route path="site" element={<EditorDoSite />} />
       </Route>
     </Routes>
   )

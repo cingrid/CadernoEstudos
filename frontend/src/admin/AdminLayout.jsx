@@ -36,6 +36,7 @@ export default function AdminLayout() {
           <div className="links">
             <Link to="/admin">Publicações</Link>
             <Link to="/admin/cursos">Cursos</Link>
+            <Link to="/admin/site">Página inicial</Link>
             <Link to="/">Ver site</Link>
             <span className="texto-3">{usuario}</span>
             <button type="button" className="link-botao" onClick={aoSair}>Sair</button>

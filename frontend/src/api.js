@@ -21,6 +21,8 @@ export const buscarCurso = (slug, signal) =>
 export const buscarAula = (slug, numero, signal) =>
   buscar(`/api/cursos/${encodeURIComponent(slug)}/modulos/${encodeURIComponent(numero)}`, signal)
 
+export const buscarConteudoDoSite = (signal) => buscar('/api/site', signal)
+
 export const buscarNoSite = (termo, signal) =>
   buscar(`/api/busca?${new URLSearchParams({ q: termo })}`, signal)
 
