@@ -4,6 +4,8 @@ import Home from './pages/Home'
 import Sobre from './pages/Sobre'
 import Curso from './pages/Curso'
 import Aula from './pages/Aula'
+import Publicacao from './pages/Publicacao'
+import ListaDePublicacoes from './pages/Publicacoes'
 
 export default function App() {
   return (
@@ -13,6 +15,8 @@ export default function App() {
         <Route path="/sobre" element={<Sobre />} />
         <Route path="/cursos/consumer" element={<Curso />} />
         <Route path="/cursos/consumer/:numero" element={<Aula />} />
+        <Route path="/publicacoes" element={<ListaDePublicacoes />} />
+        <Route path="/publicacoes/:slug" element={<Publicacao />} />
       </Route>
     </Routes>
   )

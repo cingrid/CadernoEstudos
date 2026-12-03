@@ -17,6 +17,7 @@ export default function Layout() {
             <Link to="/#cursos">Cursos</Link>
             <Link to="/#pos">Pós</Link>
             <Link to="/#projetos">Projetos</Link>
+            <Link to="/publicacoes">Publicações</Link>
             <Link to="/#certificacoes">Certificações</Link>
             <Link to="/sobre">Sobre</Link>
           </div>

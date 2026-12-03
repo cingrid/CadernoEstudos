@@ -1,0 +1,19 @@
+export class NaoEncontrado extends Error {}
+
+async function buscar(caminho, signal) {
+  const resposta = await fetch(caminho, { signal })
+  if (resposta.status === 404) throw new NaoEncontrado()
+  if (!resposta.ok) throw new Error(`Erro ${resposta.status} em ${caminho}`)
+  return resposta.json()
+}
+
+export const listarPublicacoes = ({ pagina = 0, tamanho = 10 }, signal) =>
+  buscar(`/api/publicacoes?pagina=${pagina}&tamanho=${tamanho}`, signal)
+
+export const buscarPublicacao = (slug, signal) =>
+  buscar(`/api/publicacoes/${encodeURIComponent(slug)}`, signal)
+
+export const formatarData = (iso) =>
+  new Date(iso).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' })
+
+export const nomeDoTipo = { AULA: 'Aula', POST: 'Post', PROJETO: 'Projeto', NOTA: 'Nota' }

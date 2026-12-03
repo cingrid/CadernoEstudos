@@ -108,3 +108,16 @@ a.cartao:hover { transform: translateY(-2px); color: inherit; }
 .passo p { margin: 4px 0 0; font-size: 15px; line-height: 1.5; color: var(--texto-2); }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { font-size: 14px; padding: 6px 12px; border: 1px solid var(--borda); border-radius: 999px; background: var(--fundo-2); }
+
+.publicacao { max-width: 760px; padding-block: 72px 80px; }
+.publicacao h1 { margin: 0; font-size: 48px; line-height: 1.1; letter-spacing: -0.03em; }
+.publicacao .lead { margin-top: 16px; font-size: 19px; }
+.markdown { margin-top: 40px; font-size: 17px; line-height: 1.7; }
+.markdown h1, .markdown h2 { margin: 48px 0 16px; font-size: 26px; letter-spacing: -0.02em; }
+.markdown h3 { margin: 32px 0 12px; font-size: 20px; }
+.markdown > :first-child { margin-top: 0; }
+.markdown a { color: var(--link); }
+.markdown code { font-family: var(--mono); font-size: 14px; background: var(--fundo-2); padding: 2px 6px; border-radius: 4px; }
+.markdown pre { background: var(--texto); color: #e6edf3; border-radius: 10px; padding: 16px 20px; overflow-x: auto; }
+.markdown pre code { background: none; padding: 0; color: inherit; }
+.markdown blockquote { margin: 0; background: var(--fundo-2); border: 1px solid var(--borda); border-radius: 8px; padding: 4px 20px; }

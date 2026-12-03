@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { areas, etapas, projetos, certificacoes } from '../data/site'
+import Publicacoes from '../components/Publicacoes'
 
 export default function Home() {
   return (
@@ -69,6 +70,8 @@ export default function Home() {
           </Link>
         ))}
       </section>
+
+      <Publicacoes />
 
       <section id="certificacoes" className="container secao" style={{ paddingTop: 0, paddingBottom: 72 }}>
         <h2 style={{ marginBottom: 8 }}>Certificações</h2>
