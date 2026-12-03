@@ -22,10 +22,10 @@ public class Publicacao {
     private String resumo;
     private String conteudo;
 
-    @Column(name = "criado_em", insertable = false, updatable = false)
+    @Column(name = "criado_em", updatable = false)
     private Instant criadoEm;
 
-    @Column(name = "atualizado_em", insertable = false, updatable = false)
+    @Column(name = "atualizado_em")
     private Instant atualizadoEm;
 
     @Column(name = "publicado_em")
@@ -33,6 +33,33 @@ public class Publicacao {
 
     protected Publicacao() {
         // exigido pelo JPA
+    }
+
+    Publicacao(PublicacaoForm dados) {
+        atualizar(dados);
+    }
+
+    void atualizar(PublicacaoForm dados) {
+        this.tipo = dados.tipo();
+        this.titulo = dados.titulo();
+        this.slug = dados.slug();
+        this.resumo = dados.resumo();
+        this.conteudo = dados.conteudo();
+        this.status = dados.status();
+        if (status == Status.PUBLICADO && publicadoEm == null) {
+            publicadoEm = Instant.now();
+        }
+    }
+
+    @PrePersist
+    void antesDeInserir() {
+        criadoEm = Instant.now();
+        atualizadoEm = criadoEm;
+    }
+
+    @PreUpdate
+    void antesDeAtualizar() {
+        atualizadoEm = Instant.now();
     }
 
     public Long getId() { return id; }
