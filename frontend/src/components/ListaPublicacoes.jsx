@@ -13,6 +13,7 @@ export default function ListaPublicacoes({ estado }) {
         <strong style={{ display: 'block', fontSize: 16, fontWeight: 600 }}>{p.titulo}</strong>
         {p.resumo && <span className="texto-2" style={{ fontSize: 15 }}>{p.resumo}</span>}
       </span>
+      {p.capa && <img src={p.capa} alt="" className="miniatura" loading="lazy" />}
     </Link>
   ))
 }

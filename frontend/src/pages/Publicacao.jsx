@@ -42,6 +42,7 @@ export default function Publicacao() {
       <p className="eyebrow">{nomeDoTipo[p.tipo]} · {formatarData(p.publicadoEm)}</p>
       <h1>{p.titulo}</h1>
       {p.resumo && <p className="lead">{p.resumo}</p>}
+      {p.capa && <img src={p.capa} alt="" className="capa-grande" />}
       <article className="markdown">
         <Conteudo>{p.conteudo}</Conteudo>
       </article>

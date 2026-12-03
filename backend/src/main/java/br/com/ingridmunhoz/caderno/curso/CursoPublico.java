@@ -8,10 +8,11 @@ public record CursoPublico(
         String stack,
         String resumo,
         String sobre,
+        String capa,
         List<ModuloPublico> modulos) {
 
     static CursoPublico de(Curso c) {
-        return new CursoPublico(c.getSlug(), c.getTitulo(), c.getStack(), c.getResumo(), c.getSobre(),
+        return new CursoPublico(c.getSlug(), c.getTitulo(), c.getStack(), c.getResumo(), c.getSobre(), c.getCapa(),
                 c.getModulos().stream().map(ModuloPublico::de).toList());
     }
 }

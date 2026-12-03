@@ -29,6 +29,7 @@ export default function Curso() {
         {curso.stack && <p className="eyebrow">{curso.stack}</p>}
         <h1 style={{ maxWidth: 820 }}>{curso.titulo}</h1>
         {curso.resumo && <p className="lead" style={{ maxWidth: 720 }}>{curso.resumo}</p>}
+        {curso.capa && <img src={curso.capa} alt="" className="capa-grande" />}
         <div className="botoes">
           {primeiro && <Link to={`/cursos/${curso.slug}/${primeiro.numero}`} className="botao">Começar pelo Módulo {primeiro.numero}</Link>}
           <Link to="#modulos" className="botao botao-2">Ver todos os módulos</Link>
@@ -43,7 +44,7 @@ export default function Curso() {
         <div className="grade" style={{ '--min': '250px', gap: 20 }}>
           {curso.modulos.map((m) => (
             <Link key={m.numero} to={m.disponivel ? `/cursos/${curso.slug}/${m.numero}` : '#modulos'} className="cartao modulo">
-              <div className="modulo-topo" style={{ background: m.cor }}>
+              <div className={m.capa ? 'modulo-topo com-capa' : 'modulo-topo'} style={{ background: m.capa ? `${m.cor} url("${encodeURI(m.capa)}") center / cover` : m.cor }}>
                 <span className="modulo-num">{dois(m.numero)}</span>
                 <span className={m.disponivel ? 'status ok' : 'status'}>{m.disponivel ? 'Disponível' : 'Em breve'}</span>
               </div>

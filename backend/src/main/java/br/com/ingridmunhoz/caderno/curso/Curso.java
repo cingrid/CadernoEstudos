@@ -19,6 +19,7 @@ public class Curso {
     private String chamada;
     private String resumo;
     private String sobre;
+    private String capa;
 
     @Column(name = "criado_em", updatable = false)
     private Instant criadoEm;
@@ -46,6 +47,7 @@ public class Curso {
         this.chamada = dados.chamada();
         this.resumo = dados.resumo();
         this.sobre = dados.sobre();
+        this.capa = dados.capa();
         this.atualizadoEm = Instant.now();
     }
 
@@ -62,5 +64,6 @@ public class Curso {
     public String getChamada() { return chamada; }
     public String getResumo() { return resumo; }
     public String getSobre() { return sobre; }
+    public String getCapa() { return capa; }
     public List<Modulo> getModulos() { return modulos; }
 }

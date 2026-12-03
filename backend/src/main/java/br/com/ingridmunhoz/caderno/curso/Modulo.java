@@ -2,6 +2,7 @@ package br.com.ingridmunhoz.caderno.curso;
 
 import br.com.ingridmunhoz.caderno.publicacao.Publicacao;
 import br.com.ingridmunhoz.caderno.publicacao.Status;
+import br.com.ingridmunhoz.caderno.publicacao.Tipo;
 import jakarta.persistence.*;
 
 @Entity
@@ -44,15 +45,20 @@ public class Modulo {
         this.publicacao = aula;
     }
 
+    void ligarAula(Publicacao aula) {
+        this.publicacao = aula;
+    }
+
     void soltarAula() {
         this.publicacao = null;
     }
 
     /** Só aparece como "Disponível" no site quando a aula ligada está publicada. */
     boolean disponivel() {
-        return publicacao != null && publicacao.getStatus() == Status.PUBLICADO;
+        return publicacao != null && publicacao.getStatus() == Status.PUBLICADO && publicacao.getTipo() == Tipo.AULA;
     }
 
+    public Curso getCurso() { return curso; }
     public int getNumero() { return numero; }
     public String getTitulo() { return titulo; }
     public String getDescricao() { return descricao; }

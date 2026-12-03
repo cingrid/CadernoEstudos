@@ -64,6 +64,12 @@ export const buscarCurso = (id, signal) => chamar(`${cursos}/${id}`, { signal })
 export const criarCurso = (dados) => chamar(cursos, { metodo: 'POST', corpo: dados })
 export const salvarCurso = (id, dados) => chamar(`${cursos}/${id}`, { metodo: 'PUT', corpo: dados })
 
+// Em qual curso e módulo está uma aula (null quando em nenhum).
+const modulo = (id) => `/api/admin/aulas/${id}/modulo`
+export const moduloDaAula = (id, signal) => chamar(modulo(id), { signal }).then((dados) => dados ?? null)
+export const ligarAula = (id, cursoId, numero) => chamar(modulo(id), { metodo: 'PUT', corpo: { cursoId, numero } })
+export const soltarAula = (id) => chamar(modulo(id), { metodo: 'DELETE' })
+
 export const TAMANHO_MAXIMO = 500 * 1024 * 1024 // o mesmo limite do back-end
 
 // O arquivo vai do navegador direto para o Vercel Blob; o back-end só gera o token.

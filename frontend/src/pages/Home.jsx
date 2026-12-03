@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { areas, etapas, projetos, certificacoes } from '../data/site'
 import Publicacoes from '../components/Publicacoes'
+import CursosDaHome from '../components/CursosDaHome'
 
 export default function Home() {
   return (
@@ -25,13 +26,7 @@ export default function Home() {
       <section id="cursos" className="container secao" style={{ paddingTop: 24 }}>
         <h2>Cursos</h2>
         <div className="grade" style={{ '--min': '320px', gap: 20 }}>
-          <Link to="/cursos/consumer" className="cartao">
-            <div className="curso-topo">
-              <span className="mono">13 módulos · 1 disponível</span>
-              <h3>Consumer de eventos com Spring Boot e Azure Service Bus</h3>
-            </div>
-            <p className="desc">Mensageria, OAuth 2.0, DLQ, testes, observabilidade e pipeline, construindo um serviço do zero.</p>
-          </Link>
+          <CursosDaHome />
           <div className="vazio">
             <p className="rotulo">Próximo curso</p>
             <p className="texto-2" style={{ margin: '8px 0 0', fontSize: 17 }}>Em breve</p>

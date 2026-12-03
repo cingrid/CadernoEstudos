@@ -13,5 +13,8 @@ public record PublicacaoForm(
         @Pattern(regexp = "[a-z0-9]+(-[a-z0-9]+)*", message = "use só letras minúsculas, números e hífens")
         String slug,
         @Size(max = 500) String resumo,
-        @NotBlank String conteudo) {
+        @NotBlank String conteudo,
+        @Size(max = 1000)
+        @Pattern(regexp = "https://\\S+", message = "a capa precisa ser um endereço https")
+        String capa) {
 }

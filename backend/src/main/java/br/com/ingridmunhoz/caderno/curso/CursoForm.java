@@ -17,5 +17,8 @@ public record CursoForm(
         @Size(max = 300) String chamada,
         @Size(max = 1000) String resumo,
         String sobre,
+        @Size(max = 1000)
+        @Pattern(regexp = "https://\\S+", message = "a capa precisa ser um endereço https")
+        String capa,
         @NotNull @Size(max = 60) List<@Valid @NotNull ModuloForm> modulos) {
 }

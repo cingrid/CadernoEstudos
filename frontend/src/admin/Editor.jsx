@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
-import { buscar, criar, excluir, salvar } from './apiAdmin'
+import { buscar, criar, excluir, ligarAula, moduloDaAula, salvar, soltarAula } from './apiAdmin'
 import { nomeDoTipo } from '../api'
 import EditorVisual from './EditorVisual'
+import CampoCapa from './CampoCapa'
+import EscolhaDoModulo from './EscolhaDoModulo'
 import { paraSlug } from './slug'
 
-const vazia = { tipo: 'POST', status: 'RASCUNHO', titulo: '', slug: '', resumo: '', conteudo: '' }
+const vazia = { tipo: 'POST', status: 'RASCUNHO', titulo: '', slug: '', resumo: '', conteudo: '', capa: null }
+const mesmoModulo = (a, b) => a?.cursoId === b?.cursoId && a?.numero === b?.numero
 
 const mensagemDeErro = (e) => ({
   400: 'Confira os campos: título, slug e conteúdo são obrigatórios, e o slug só aceita letras minúsculas, números e hífens.',
@@ -24,6 +27,10 @@ function Editor({ id }) {
   const { state } = useLocation()
   const [params] = useSearchParams()
   const [form, setForm] = useState(id ? null : { ...vazia, tipo: params.get('tipo') === 'AULA' ? 'AULA' : vazia.tipo })
+  // O módulo escolhido no formulário e o que está gravado no banco.
+  const doLink = params.get('curso') ? { cursoId: Number(params.get('curso')), numero: Number(params.get('modulo')) || null } : null
+  const [destino, setDestino] = useState(id ? null : doLink)
+  const [destinoGravado, setDestinoGravado] = useState(null)
   const [slugManual, setSlugManual] = useState(Boolean(id))
   const [aviso, setAviso] = useState(state?.aviso ?? null)
   const [erro, setErro] = useState(null)
@@ -32,8 +39,13 @@ function Editor({ id }) {
   useEffect(() => {
     if (!id) return
     const controle = new AbortController()
-    buscar(id, controle.signal)
-      .then((p) => setForm({ ...p, resumo: p.resumo ?? '' }))
+    Promise.all([buscar(id, controle.signal), moduloDaAula(id, controle.signal)])
+      .then(([p, modulo]) => {
+        const atual = modulo && { cursoId: modulo.cursoId, numero: modulo.numero }
+        setForm({ ...p, resumo: p.resumo ?? '' })
+        setDestino(atual)
+        setDestinoGravado(atual)
+      })
       .catch((e) => { if (e.name !== 'AbortError') setErro(mensagemDeErro(e)) })
     return () => controle.abort()
   }, [id])
@@ -59,21 +71,40 @@ function Editor({ id }) {
     setErro(null)
     const dados = {
       tipo: form.tipo, status, titulo: form.titulo.trim(), slug: form.slug,
-      resumo: form.resumo.trim() || null, conteudo: form.conteudo,
+      resumo: form.resumo.trim() || null, conteudo: form.conteudo, capa: form.capa ?? null,
     }
     try {
       if (id) {
         const salva = await salvar(id, dados)
         setForm({ ...salva, resumo: salva.resumo ?? '' })
+        if (!(await gravarModulo(salva.id))) return
         setAviso(status === 'PUBLICADO' ? 'Salva e publicada.' : 'Salva como rascunho.')
       } else {
         const criada = await criar(dados)
+        if (!(await gravarModulo(criada.id))) {
+          navigate(`/admin/publicacoes/${criada.id}`, { replace: true })
+          return
+        }
         navigate(`/admin/publicacoes/${criada.id}`, { replace: true, state: { aviso: status === 'PUBLICADO' ? 'Criada e publicada.' : 'Rascunho criado.' } })
       }
     } catch (e) {
       setErro(mensagemDeErro(e))
     } finally {
       setSalvando(false)
+    }
+  }
+
+  // Depois de salvar a publicação, coloca (ou tira) a aula do módulo escolhido.
+  async function gravarModulo(aulaId) {
+    const quer = form.tipo === 'AULA' && destino?.cursoId && destino?.numero ? destino : null
+    try {
+      if (quer && !mesmoModulo(quer, destinoGravado)) await ligarAula(aulaId, quer.cursoId, quer.numero)
+      if (!quer && destinoGravado) await soltarAula(aulaId)
+      setDestinoGravado(quer)
+      return true
+    } catch (e) {
+      setErro(`A publicação foi salva, mas não entrou no módulo: ${e.detalhe ?? 'tente salvar de novo.'}`)
+      return false
     }
   }
 
@@ -117,9 +148,13 @@ function Editor({ id }) {
               onChange={(e) => { setSlugManual(true); mudar('slug')(e) }} />
             <small className="texto-3">/publicacoes/{form.slug || '…'}</small>
           </label>
+          {form.tipo === 'AULA' && (
+            <EscolhaDoModulo aulaId={id ? Number(id) : null} destino={destino} aoMudar={(d) => { setDestino(d); setAviso(null) }} />
+          )}
           <label className="campo" style={{ flex: '1 1 100%' }}>Resumo
             <input value={form.resumo} onChange={mudar('resumo')} maxLength={500} />
           </label>
+          <CampoCapa valor={form.capa} aoMudar={(capa) => { setForm((atual) => ({ ...atual, capa })); setAviso(null) }} />
         </div>
 
         <div className="campo" style={{ marginTop: 16 }}>Conteúdo

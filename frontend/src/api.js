@@ -13,6 +13,8 @@ export const listarPublicacoes = ({ pagina = 0, tamanho = 10 }, signal) =>
 export const buscarPublicacao = (slug, signal) =>
   buscar(`/api/publicacoes/${encodeURIComponent(slug)}`, signal)
 
+export const listarCursos = (signal) => buscar('/api/cursos', signal)
+
 export const buscarCurso = (slug, signal) =>
   buscar(`/api/cursos/${encodeURIComponent(slug)}`, signal)
 

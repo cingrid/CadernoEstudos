@@ -21,6 +21,7 @@ public class Publicacao {
     private String slug;
     private String resumo;
     private String conteudo;
+    private String capa;
 
     @Column(name = "criado_em", updatable = false)
     private Instant criadoEm;
@@ -45,6 +46,7 @@ public class Publicacao {
         this.slug = dados.slug();
         this.resumo = dados.resumo();
         this.conteudo = dados.conteudo();
+        this.capa = dados.capa();
         this.status = dados.status();
         if (status == Status.PUBLICADO && publicadoEm == null) {
             publicadoEm = Instant.now();
@@ -69,6 +71,7 @@ public class Publicacao {
     public String getSlug() { return slug; }
     public String getResumo() { return resumo; }
     public String getConteudo() { return conteudo; }
+    public String getCapa() { return capa; }
     public Instant getCriadoEm() { return criadoEm; }
     public Instant getAtualizadoEm() { return atualizadoEm; }
     public Instant getPublicadoEm() { return publicadoEm; }

@@ -7,7 +7,8 @@ public record PublicacaoResumo(
         String titulo,
         String slug,
         String resumo,
-        Instant publicadoEm) {
+        Instant publicadoEm,
+        String capa) {
 
     static PublicacaoResumo de(Publicacao p) {
         return new PublicacaoResumo(
@@ -15,6 +16,7 @@ public record PublicacaoResumo(
                 p.getTitulo(),
                 p.getSlug(),
                 p.getResumo(),
-                p.getPublicadoEm());
+                p.getPublicadoEm(),
+                p.getCapa());
     }
 }

@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { buscarCurso, criarCurso, listarAulas, salvarCurso } from './apiAdmin'
 import { paraSlug } from './slug'
+import CampoCapa from './CampoCapa'
 
 const cores = ['#cfe3ff', '#d5f0e3', '#ffe3c7', '#f3d9fa', '#fff1b8', '#ffd6d6', '#d6f2f7', '#e3e0ff', '#e8f5c8', '#ffdfee', '#dbe7f0', '#f7e4d0', '#d9f0ff']
-const vazio = { slug: '', titulo: '', stack: '', chamada: '', resumo: '', sobre: '', modulos: [] }
+const vazio = { slug: '', titulo: '', stack: '', chamada: '', resumo: '', sobre: '', capa: null, modulos: [] }
 const dois = (n) => String(n).padStart(2, '0')
 
 // Cada módulo ganha uma chave local, para o React não confundir as linhas ao reordenar.
@@ -12,6 +13,7 @@ let proximaChave = 1
 const comChave = (m) => ({ ...m, chave: proximaChave++ })
 const paraFormulario = (curso) => ({
   ...curso,
+  modulosGravados: curso.modulos.length, // "Escrever aula" só para módulos que já existem no banco
   modulos: curso.modulos.map((m) => comChave({
     titulo: m.titulo, descricao: m.descricao ?? '', duracao: m.duracao ?? '', cor: m.cor, publicacaoId: m.publicacaoId,
   })),
@@ -55,10 +57,6 @@ function EditorCurso({ id }) {
     return () => controle.abort()
   }, [id])
 
-  async function recarregarAulas() {
-    setAulas(await listarAulas().catch(() => aulas))
-  }
-
   if (!form) return <main className="container hero">{erro ? <p className="erro">{erro}</p> : <p className="texto-3">Carregando…</p>}</main>
 
   const alterar = (mudanca) => { setForm((atual) => ({ ...atual, ...mudanca(atual) })); setAviso(null) }
@@ -90,7 +88,7 @@ function EditorCurso({ id }) {
     const texto = (v) => v.trim() || null
     const dados = {
       slug: form.slug, titulo: form.titulo.trim(), stack: texto(form.stack), chamada: texto(form.chamada),
-      resumo: texto(form.resumo), sobre: texto(form.sobre),
+      resumo: texto(form.resumo), sobre: texto(form.sobre), capa: form.capa ?? null,
       modulos: form.modulos.map((m) => ({
         titulo: m.titulo.trim(), descricao: texto(m.descricao), duracao: texto(m.duracao), cor: m.cor, publicacaoId: m.publicacaoId,
       })),
@@ -140,6 +138,7 @@ function EditorCurso({ id }) {
           <label className="campo" style={{ flex: '1 1 100%' }}>Resumo (topo da página do curso)
             <textarea rows={3} value={form.resumo} onChange={mudar('resumo')} maxLength={1000} />
           </label>
+          <CampoCapa valor={form.capa} aoMudar={(capa) => alterar(() => ({ capa }))} />
           <label className="campo" style={{ flex: '1 1 100%' }}>O projeto (Markdown; um bloco de código vira o diagrama ao lado)
             <textarea className="mono" rows={10} value={form.sobre} onChange={mudar('sobre')} />
           </label>
@@ -148,9 +147,7 @@ function EditorCurso({ id }) {
         <div className="secao-topo" style={{ marginTop: 40, marginBottom: 8 }}>
           <h3 style={{ margin: 0, fontSize: 22 }}>Módulos</h3>
           <span className="texto-3" style={{ fontSize: 14 }}>
-            Um módulo fica <strong>Disponível</strong> quando a aula dele está publicada.{' '}
-            <Link to="/admin/publicacoes/nova?tipo=AULA" target="_blank" style={{ color: 'var(--link)' }}>Escrever nova aula ↗</Link>{' · '}
-            <button type="button" className="link-botao" onClick={recarregarAulas}>atualizar lista de aulas</button>
+            Um módulo fica <strong>Disponível</strong> quando a aula dele está publicada. Salve o curso antes de abrir uma aula.
           </span>
         </div>
 
@@ -185,7 +182,10 @@ function EditorCurso({ id }) {
                 </label>
                 <span className="modulo-acoes">
                   <span className={disponivel ? 'status ok' : 'status'}>{disponivel ? 'Disponível' : 'Em breve'}</span>
-                  {aula && <Link to={`/admin/publicacoes/${aula.id}`} target="_blank" style={{ color: 'var(--link)', fontSize: 14 }}>Editar aula ↗</Link>}
+                  {aula && <Link to={`/admin/publicacoes/${aula.id}`} style={{ color: 'var(--link)', fontSize: 14 }}>Editar aula →</Link>}
+                  {!aula && id && i < form.modulosGravados && (
+                    <Link to={`/admin/publicacoes/nova?tipo=AULA&curso=${id}&modulo=${i + 1}`} style={{ color: 'var(--link)', fontSize: 14 }}>Escrever aula →</Link>
+                  )}
                 </span>
               </div>
               <span className="modulo-ordem">

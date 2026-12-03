@@ -193,3 +193,14 @@ video.midia { width: 100%; background: #000; }
 .editor-visual pre:has(> code.language-quiz)::before, .editor-visual pre:has(> code.language-checklist)::before { position: absolute; top: 12px; left: 20px; font-family: Inter, sans-serif; font-size: 12px; color: var(--texto-2); }
 .editor-visual pre:has(> code.language-quiz)::before { content: 'Pergunta · ( ) opção errada · (x) opção certa · certo: … · errado: …'; }
 .editor-visual pre:has(> code.language-checklist)::before { content: 'Checklist · um item por linha'; }
+
+/* Capas */
+.miniatura { width: 96px; height: 64px; object-fit: cover; border-radius: 6px; align-self: center; flex: none; }
+.capa-grande { display: block; width: 100%; max-width: 760px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; margin-top: 32px; }
+.curso-capa { display: block; width: 100%; aspect-ratio: 16 / 7; object-fit: cover; border-radius: 9px 9px 0 0; }
+.modulo-topo.com-capa .modulo-num { background: rgba(255, 255, 255, .92); padding: 0 10px; border-radius: 8px; }
+.campo-capa { flex: 1 1 100%; }
+.capa-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 6px; }
+.capa-previa { width: 160px; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid var(--borda); }
+.capa-vazia { display: flex; align-items: center; justify-content: center; background: var(--fundo-2); color: var(--texto-3); font-size: 13px; font-weight: 400; }
+.capa-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-weight: 400; }

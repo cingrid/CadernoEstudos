@@ -137,6 +137,41 @@ class CursoService {
         return aulas;
     }
 
+    // ---- aula ↔ módulo, a partir do editor da aula ----
+
+    @Transactional(readOnly = true)
+    Optional<ModuloDaAula> moduloDaAula(Long publicacaoId) {
+        return modulos.findByPublicacaoId(publicacaoId).map(ModuloDaAula::de);
+    }
+
+    @Transactional
+    ModuloDaAula ligarAula(Long publicacaoId, Long cursoId, int numero) {
+        var aula = publicacoes.findById(publicacaoId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "publicação não encontrada"));
+        if (aula.getTipo() != Tipo.AULA) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "só publicações do tipo Aula entram num módulo");
+        }
+        var destino = modulos.findByCursoIdAndNumero(cursoId, numero)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.BAD_REQUEST, "esse módulo não existe"));
+        var ocupante = destino.getPublicacao();
+        if (ocupante != null && !ocupante.getId().equals(publicacaoId)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "o Módulo " + numero + " já tem a aula “" + ocupante.getTitulo() + "”");
+        }
+        // Se a aula estava em outro módulo, sai de lá primeiro (publicacao_id é UNIQUE).
+        modulos.findByPublicacaoId(publicacaoId).filter(m -> m != destino).ifPresent(anterior -> {
+            anterior.soltarAula();
+            modulos.flush();
+        });
+        destino.ligarAula(aula);
+        return ModuloDaAula.de(destino);
+    }
+
+    @Transactional
+    void soltarAula(Long publicacaoId) {
+        modulos.findByPublicacaoId(publicacaoId).ifPresent(Modulo::soltarAula);
+    }
+
     private Curso buscar(Long id) {
         return cursos.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "curso não encontrado"));

@@ -46,6 +46,7 @@ export default function Aula() {
         )}
 
         <article className="markdown">
+          {aula.capa && <img src={aula.capa} alt="" className="capa-grande" style={{ marginTop: 0 }} />}
           <Conteudo>{aula.conteudo}</Conteudo>
 
           <nav className="aula-nav">

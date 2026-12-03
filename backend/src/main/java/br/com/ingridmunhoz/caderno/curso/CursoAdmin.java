@@ -11,6 +11,7 @@ public record CursoAdmin(
         String chamada,
         String resumo,
         String sobre,
+        String capa,
         List<ModuloAdmin> modulos) {
 
     public record ModuloAdmin(
@@ -34,6 +35,6 @@ public record CursoAdmin(
 
     static CursoAdmin de(Curso c) {
         return new CursoAdmin(c.getId(), c.getSlug(), c.getTitulo(), c.getStack(), c.getChamada(), c.getResumo(),
-                c.getSobre(), c.getModulos().stream().map(ModuloAdmin::de).toList());
+                c.getSobre(), c.getCapa(), c.getModulos().stream().map(ModuloAdmin::de).toList());
     }
 }
