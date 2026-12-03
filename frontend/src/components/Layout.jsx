@@ -2,10 +2,11 @@ import { useEffect } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 
 export default function Layout() {
-  const { hash } = useLocation()
+  const { hash, pathname } = useLocation()
   useEffect(() => {
-    if (hash) document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' })
-  }, [hash])
+    if (hash) document.querySelector(hash)?.scrollIntoView({ behavior: "smooth" })
+    else window.scrollTo(0, 0)
+  }, [hash, pathname])
 
   return (
     <>
