@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router'
 import Layout from './components/Layout'
 import Home from './pages/Home'
@@ -6,10 +7,13 @@ import Curso from './pages/Curso'
 import Aula from './pages/Aula'
 import Publicacao from './pages/Publicacao'
 import ListaDePublicacoes from './pages/Publicacoes'
-import AdminLayout from './admin/AdminLayout'
-import Entrar from './admin/Entrar'
-import ListaAdmin from './admin/ListaAdmin'
-import { EditorDaRota } from './admin/Editor'
+
+// O painel só é baixado quando alguém abre /admin: os visitantes não carregam o editor.
+const AdminLayout = lazy(() => import('./admin/AdminLayout'))
+const Entrar = lazy(() => import('./admin/Entrar'))
+const ListaAdmin = lazy(() => import('./admin/ListaAdmin'))
+const EditorDaRota = lazy(() => import('./admin/Editor'))
+const carregando = <main className="container hero"><p className="texto-3">Carregando…</p></main>
 
 export default function App() {
   return (
@@ -22,8 +26,8 @@ export default function App() {
         <Route path="/publicacoes" element={<ListaDePublicacoes />} />
         <Route path="/publicacoes/:slug" element={<Publicacao />} />
       </Route>
-      <Route path="/admin/entrar" element={<Entrar />} />
-      <Route path="/admin" element={<AdminLayout />}>
+      <Route path="/admin/entrar" element={<Suspense fallback={carregando}><Entrar /></Suspense>} />
+      <Route path="/admin" element={<Suspense fallback={carregando}><AdminLayout /></Suspense>}>
         <Route index element={<ListaAdmin />} />
         <Route path="publicacoes/nova" element={<EditorDaRota />} />
         <Route path="publicacoes/:id" element={<EditorDaRota />} />

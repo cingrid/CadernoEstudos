@@ -1,0 +1,79 @@
+import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
+import StarterKit from '@tiptap/starter-kit'
+import { Markdown } from '@tiptap/markdown'
+
+const extensoes = [
+  StarterKit.configure({
+    underline: false, // Markdown não tem sublinhado
+    link: { openOnClick: false, autolink: true },
+  }),
+  Markdown,
+]
+
+export default function EditorVisual({ valor, aoMudar }) {
+  const editor = useEditor({
+    extensions: extensoes,
+    content: valor,
+    contentType: 'markdown',
+    onUpdate: ({ editor }) => aoMudar(editor.getMarkdown()),
+    editorProps: { attributes: { class: 'markdown editor-visual', 'aria-label': 'Conteúdo' } },
+  })
+
+  const ativo = useEditorState({
+    editor,
+    selector: ({ editor: e }) => ({
+      negrito: e.isActive('bold'),
+      italico: e.isActive('italic'),
+      h2: e.isActive('heading', { level: 2 }),
+      h3: e.isActive('heading', { level: 3 }),
+      lista: e.isActive('bulletList'),
+      numerada: e.isActive('orderedList'),
+      citacao: e.isActive('blockquote'),
+      codigo: e.isActive('code'),
+      blocoCodigo: e.isActive('codeBlock'),
+      link: e.isActive('link'),
+      podeDesfazer: e.can().undo(),
+      podeRefazer: e.can().redo(),
+    }),
+  })
+
+  function editarLink() {
+    const atual = editor.getAttributes('link').href ?? 'https://'
+    const endereco = window.prompt('Endereço do link (deixe vazio para remover)', atual)
+    if (endereco === null) return
+    const cadeia = editor.chain().focus().extendMarkRange('link')
+    if (endereco.trim() === '') cadeia.unsetLink().run()
+    else cadeia.setLink({ href: endereco.trim() }).run()
+  }
+
+  const botoes = [
+    ['B', 'Negrito', ativo.negrito, () => editor.chain().focus().toggleBold().run(), { fontWeight: 700 }],
+    ['I', 'Itálico', ativo.italico, () => editor.chain().focus().toggleItalic().run(), { fontStyle: 'italic' }],
+    ['H2', 'Título', ativo.h2, () => editor.chain().focus().toggleHeading({ level: 2 }).run()],
+    ['H3', 'Subtítulo', ativo.h3, () => editor.chain().focus().toggleHeading({ level: 3 }).run()],
+    ['• Lista', 'Lista', ativo.lista, () => editor.chain().focus().toggleBulletList().run()],
+    ['1. Lista', 'Lista numerada', ativo.numerada, () => editor.chain().focus().toggleOrderedList().run()],
+    ['“ ”', 'Citação', ativo.citacao, () => editor.chain().focus().toggleBlockquote().run()],
+    ['Link', 'Link', ativo.link, editarLink],
+    ['</>', 'Código no texto', ativo.codigo, () => editor.chain().focus().toggleCode().run(), { fontFamily: 'var(--mono)' }],
+    ['{ }', 'Bloco de código', ativo.blocoCodigo, () => editor.chain().focus().toggleCodeBlock().run(), { fontFamily: 'var(--mono)' }],
+  ]
+
+  return (
+    <div className="editor-caixa">
+      <div className="barra-editor" role="toolbar" aria-label="Formatação">
+        {botoes.map(([rotulo, titulo, ligado, acao, estilo]) => (
+          <button key={titulo} type="button" title={titulo} aria-label={titulo} aria-pressed={ligado}
+            className={ligado ? 'ferramenta ligada' : 'ferramenta'} style={estilo}
+            onMouseDown={(e) => e.preventDefault()} onClick={acao}>{rotulo}</button>
+        ))}
+        <span style={{ marginLeft: 'auto' }} />
+        <button type="button" className="ferramenta" title="Desfazer" aria-label="Desfazer" disabled={!ativo.podeDesfazer}
+          onClick={() => editor.chain().focus().undo().run()}>↶</button>
+        <button type="button" className="ferramenta" title="Refazer" aria-label="Refazer" disabled={!ativo.podeRefazer}
+          onClick={() => editor.chain().focus().redo().run()}>↷</button>
+      </div>
+      <EditorContent editor={editor} />
+    </div>
+  )
+}

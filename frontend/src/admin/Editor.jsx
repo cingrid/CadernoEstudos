@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
-import Markdown from 'react-markdown'
 import { buscar, criar, excluir, salvar } from './apiAdmin'
 import { nomeDoTipo } from '../api'
+import EditorVisual from './EditorVisual'
 
 const vazia = { tipo: 'POST', status: 'RASCUNHO', titulo: '', slug: '', resumo: '', conteudo: '' }
 
@@ -17,7 +17,7 @@ const mensagemDeErro = (e) => ({
   409: 'Esse slug já está em uso por outra publicação.',
 }[e.status] ?? 'Não foi possível salvar agora.')
 
-export function EditorDaRota() {
+export default function EditorDaRota() {
   const { id } = useParams()
   return <Editor key={id ?? 'nova'} id={id} />
 }
@@ -53,6 +53,10 @@ function Editor({ id }) {
   }
 
   async function gravar(status) {
+    if (!form.conteudo.trim()) {
+      setErro('Escreva o conteúdo antes de salvar.')
+      return
+    }
     setSalvando(true)
     setErro(null)
     const dados = {
@@ -120,15 +124,8 @@ function Editor({ id }) {
           </label>
         </div>
 
-        <div className="editor-grade">
-          <label className="campo">Conteúdo (Markdown)
-            <textarea className="mono" value={form.conteudo} onChange={mudar('conteudo')} required />
-          </label>
-          <div className="campo">Pré-visualização
-            <div className="previa markdown">
-              {form.conteudo ? <Markdown>{form.conteudo}</Markdown> : <p className="texto-3">O texto formatado aparece aqui.</p>}
-            </div>
-          </div>
+        <div className="campo" style={{ marginTop: 16 }}>Conteúdo
+          <EditorVisual valor={form.conteudo} aoMudar={(conteudo) => { setForm((atual) => ({ ...atual, conteudo })); setAviso(null) }} />
         </div>
 
         {erro && <p className="erro">{erro}</p>}

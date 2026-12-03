@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
 import { quemSou, sair } from './apiAdmin'
 
@@ -40,7 +40,9 @@ export default function AdminLayout() {
           </div>
         </nav>
       </header>
-      <Outlet />
+      <Suspense fallback={<main className="container hero"><p className="texto-3">Carregando…</p></main>}>
+        <Outlet />
+      </Suspense>
     </>
   )
 }
