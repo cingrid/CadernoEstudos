@@ -1,16 +1,22 @@
-import { Link, Outlet } from 'react-router'
+import { useEffect } from 'react'
+import { Link, Outlet, useLocation } from 'react-router'
 
 export default function Layout() {
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash) document.querySelector(hash)?.scrollIntoView({ behavior: 'smooth' })
+  }, [hash])
+
   return (
     <>
       <header className="site-header">
         <nav className="container">
           <Link to="/" className="marca">Ingrid Munhoz</Link>
           <div className="links">
-            <a href="/#cursos">Cursos</a>
-            <a href="/#pos">Pós</a>
-            <a href="/#projetos">Projetos</a>
-            <a href="/#certificacoes">Certificações</a>
+            <Link to="/#cursos">Cursos</Link>
+            <Link to="/#pos">Pós</Link>
+            <Link to="/#projetos">Projetos</Link>
+            <Link to="/#certificacoes">Certificações</Link>
             <Link to="/sobre">Sobre</Link>
           </div>
         </nav>
