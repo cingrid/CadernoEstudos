@@ -23,6 +23,9 @@ public class Publicacao {
     private String conteudo;
     private String capa;
 
+    @Convert(converter = ExerciciosConverter.class)
+    private Exercicios exercicios;
+
     @Column(name = "criado_em", updatable = false)
     private Instant criadoEm;
 
@@ -47,6 +50,9 @@ public class Publicacao {
         this.resumo = dados.resumo();
         this.conteudo = dados.conteudo();
         this.capa = dados.capa();
+        // Exercícios só existem em aulas; um JSON vazio é o mesmo que nenhum.
+        var ex = dados.exercicios();
+        this.exercicios = dados.tipo() == Tipo.AULA && ex != null && !ex.vazio() ? ex : null;
         this.status = dados.status();
         if (status == Status.PUBLICADO && publicadoEm == null) {
             publicadoEm = Instant.now();
@@ -72,6 +78,7 @@ public class Publicacao {
     public String getResumo() { return resumo; }
     public String getConteudo() { return conteudo; }
     public String getCapa() { return capa; }
+    public Exercicios getExercicios() { return exercicios; }
     public Instant getCriadoEm() { return criadoEm; }
     public Instant getAtualizadoEm() { return atualizadoEm; }
     public Instant getPublicadoEm() { return publicadoEm; }

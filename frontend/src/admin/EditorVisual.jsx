@@ -1,24 +1,14 @@
 import { useRef, useState } from 'react'
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
-import StarterKit from '@tiptap/starter-kit'
-import { Markdown } from '@tiptap/markdown'
-import { Midia } from './MidiaNode.js'
+import { extensoes } from './extensoes'
 import { enviarArquivo, TAMANHO_MAXIMO } from './apiAdmin'
 import { idDoYoutube } from '../midia'
 
-const extensoes = [
-  StarterKit.configure({
-    underline: false, // Markdown não tem sublinhado
-    link: { openOnClick: false, autolink: true },
-  }),
-  Markdown,
-  Midia,
-]
-
-// Modelos dos blocos interativos. No site, ```quiz e ```checklist viram componentes (ver src/blocos.js).
+// Modelos dos blocos com nome. No site, ```checklist vira lista de marcar e ```exercicios é o lugar
+// onde entram o quiz e os flashcards do JSON da aula (ver src/blocos.js e src/exercicios.js).
 const modelos = {
-  quiz: 'Escreva a pergunta aqui?\n( ) Opção errada\n(x) Opção certa\n( ) Outra opção errada\ncerto: O que aparece para quem acertou.\nerrado: A dica para quem errou.',
   checklist: 'Primeiro item\nSegundo item\nTerceiro item',
+  exercicios: '',
 }
 
 const tiposDeArquivo = {
@@ -27,7 +17,7 @@ const tiposDeArquivo = {
   video: 'video/mp4,video/webm,video/quicktime',
 }
 
-export default function EditorVisual({ valor, aoMudar }) {
+export default function EditorVisual({ valor, aoMudar, comExercicios = false }) {
   const seletor = useRef(null)
   const [envio, setEnvio] = useState(null)
   const editor = useEditor({
@@ -51,6 +41,7 @@ export default function EditorVisual({ valor, aoMudar }) {
       codigo: e.isActive('code'),
       blocoCodigo: e.isActive('codeBlock'),
       link: e.isActive('link'),
+      tabela: e.isActive('table'),
       podeDesfazer: e.can().undo(),
       podeRefazer: e.can().redo(),
     }),
@@ -103,7 +94,8 @@ export default function EditorVisual({ valor, aoMudar }) {
   const enviando = envio && !envio.erro
 
   function inserirBloco(linguagem) {
-    editor.chain().focus().insertContent({ type: 'codeBlock', attrs: { language: linguagem }, content: [{ type: 'text', text: modelos[linguagem] }] }).run()
+    const conteudo = modelos[linguagem] ? [{ type: 'text', text: modelos[linguagem] }] : []
+    editor.chain().focus().insertContent({ type: 'codeBlock', attrs: { language: linguagem }, content: conteudo }).run()
   }
 
   const botoes = [
@@ -134,8 +126,10 @@ export default function EditorVisual({ valor, aoMudar }) {
         ))}
         <button type="button" className="ferramenta" title="Vídeo do YouTube" onClick={inserirYoutube}>YouTube</button>
         <span className="separador" />
-        <button type="button" className="ferramenta" title="Pergunta de múltipla escolha (quiz)" onClick={() => inserirBloco('quiz')}>Pergunta</button>
+        {comExercicios && <button type="button" className="ferramenta" title="Marca onde o quiz e os flashcards do JSON aparecem" onClick={() => inserirBloco('exercicios')}>Exercícios</button>}
         <button type="button" className="ferramenta" title="Lista para marcar (checkpoint)" onClick={() => inserirBloco('checklist')}>Checklist</button>
+        <button type="button" className="ferramenta" title="Tabela (3 × 3, com cabeçalho)" disabled={ativo.tabela}
+          onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}>Tabela</button>
         <input ref={seletor} type="file" hidden onChange={aoEscolherArquivo} />
         <span style={{ marginLeft: 'auto' }} />
         <button type="button" className="ferramenta" title="Desfazer" aria-label="Desfazer" disabled={!ativo.podeDesfazer}
@@ -143,6 +137,20 @@ export default function EditorVisual({ valor, aoMudar }) {
         <button type="button" className="ferramenta" title="Refazer" aria-label="Refazer" disabled={!ativo.podeRefazer}
           onClick={() => editor.chain().focus().redo().run()}>↷</button>
       </div>
+      {ativo.tabela && (
+        <div className="barra-editor barra-tabela" role="toolbar" aria-label="Tabela">
+          <span className="texto-3">Tabela:</span>
+          {[
+            ['+ linha', 'Linha abaixo', () => editor.chain().focus().addRowAfter().run()],
+            ['+ coluna', 'Coluna à direita', () => editor.chain().focus().addColumnAfter().run()],
+            ['− linha', 'Apagar linha', () => editor.chain().focus().deleteRow().run()],
+            ['− coluna', 'Apagar coluna', () => editor.chain().focus().deleteColumn().run()],
+            ['Apagar tabela', 'Apagar a tabela inteira', () => editor.chain().focus().deleteTable().run()],
+          ].map(([rotulo, titulo, acao]) => (
+            <button key={rotulo} type="button" className="ferramenta" title={titulo} onMouseDown={(e) => e.preventDefault()} onClick={acao}>{rotulo}</button>
+          ))}
+        </div>
+      )}
       {envio && (
         <div className={envio.erro ? 'envio erro-envio' : 'envio'} role="status">
           {envio.erro ?? `Enviando ${envio.nome}… ${envio.porcentagem}%`}

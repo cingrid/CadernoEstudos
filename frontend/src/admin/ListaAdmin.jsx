@@ -28,7 +28,10 @@ export default function ListaAdmin() {
     <main className="container secao" style={{ paddingTop: 48 }}>
       <div className="secao-topo">
         <h2>Publicações</h2>
-        <Link to="/admin/publicacoes/nova" className="botao">Nova publicação</Link>
+        <div className="botoes">
+          <Link to="/admin/publicacoes/nova?importar=1" className="botao botao-2">Importar arquivo</Link>
+          <Link to="/admin/publicacoes/nova" className="botao">Nova publicação</Link>
+        </div>
       </div>
 
       <div className="abas">

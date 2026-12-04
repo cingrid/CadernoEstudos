@@ -56,7 +56,7 @@ export default function Aula() {
 
         <article className="markdown">
           {aula.capa && <img src={aula.capa} alt="" className="capa-grande" style={{ marginTop: 0 }} />}
-          <Conteudo>{aula.conteudo}</Conteudo>
+          <Conteudo exercicios={aula.exercicios}>{aula.conteudo}</Conteudo>
 
           <nav className="aula-nav">
             <Link to={`/cursos/${aula.cursoSlug}`} style={{ color: 'var(--link)' }}>← Todos os módulos</Link>

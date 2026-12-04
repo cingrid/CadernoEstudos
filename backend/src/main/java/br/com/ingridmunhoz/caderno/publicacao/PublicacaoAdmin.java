@@ -13,10 +13,11 @@ public record PublicacaoAdmin(
         Instant criadoEm,
         Instant atualizadoEm,
         Instant publicadoEm,
-        String capa) {
+        String capa,
+        Exercicios exercicios) {
 
     static PublicacaoAdmin de(Publicacao p) {
         return new PublicacaoAdmin(p.getId(), p.getTipo(), p.getStatus(), p.getTitulo(), p.getSlug(),
-                p.getResumo(), p.getConteudo(), p.getCriadoEm(), p.getAtualizadoEm(), p.getPublicadoEm(), p.getCapa());
+                p.getResumo(), p.getConteudo(), p.getCriadoEm(), p.getAtualizadoEm(), p.getPublicadoEm(), p.getCapa(), p.getExercicios());
     }
 }

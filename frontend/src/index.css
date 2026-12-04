@@ -188,11 +188,11 @@ video.midia { width: 100%; background: #000; }
 .modulo-acoes { flex: 1 1 200px; display: flex; align-items: center; gap: 12px; align-self: flex-end; min-height: 42px; }
 .modulo-ordem { display: flex; flex-direction: column; gap: 4px; margin-top: 22px; }
 
-/* No editor, os blocos de quiz e checklist aparecem com um rótulo e uma explicação da sintaxe */
-.editor-visual pre:has(> code.language-quiz), .editor-visual pre:has(> code.language-checklist) { background: #fff; color: var(--texto); border: 1px dashed #c4cad1; padding-top: 40px; position: relative; }
-.editor-visual pre:has(> code.language-quiz)::before, .editor-visual pre:has(> code.language-checklist)::before { position: absolute; top: 12px; left: 20px; font-family: Inter, sans-serif; font-size: 12px; color: var(--texto-2); }
-.editor-visual pre:has(> code.language-quiz)::before { content: 'Pergunta · ( ) opção errada · (x) opção certa · certo: … · errado: …'; }
+/* No editor, os blocos com nome aparecem com um rótulo que explica o que viram no site */
+.editor-visual pre:has(> code.language-checklist), .editor-visual pre:has(> code.language-exercicios) { background: #fff; color: var(--texto); border: 1px dashed #c4cad1; padding-top: 40px; position: relative; }
+.editor-visual pre:has(> code.language-checklist)::before, .editor-visual pre:has(> code.language-exercicios)::before { position: absolute; top: 12px; left: 20px; font-family: Inter, sans-serif; font-size: 12px; color: var(--texto-2); }
 .editor-visual pre:has(> code.language-checklist)::before { content: 'Checklist · um item por linha'; }
+.editor-visual pre:has(> code.language-exercicios)::before { content: 'Aqui entram o quiz e os flashcards (campo Exercícios, abaixo)'; }
 
 /* Capas */
 .miniatura { width: 96px; height: 64px; object-fit: cover; border-radius: 6px; align-self: center; flex: none; }
@@ -218,3 +218,38 @@ video.midia { width: 100%; background: #000; }
 .item-editavel { display: flex; gap: 16px; align-items: flex-start; padding: 20px 0; border-top: 1px solid var(--borda); }
 .etapa-linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; font-weight: 400; }
 .etapa-linha input { font: inherit; font-size: 15px; padding: 8px 10px; border: 1px solid #d0d7de; border-radius: 6px; }
+
+/* Exercícios: quiz em etapas e flashcards */
+.exercicios { margin: 24px 0; }
+.exercicios h3 { margin: 32px 0 12px; }
+.quiz .resposta { margin-top: 16px; font-size: 15px; }
+.opcao:disabled { opacity: .55; cursor: default; }
+.flashcard { display: flex; flex-direction: column; gap: 16px; width: 100%; min-height: 200px; padding: 24px; text-align: left; font: inherit; cursor: pointer; background: #fff; border: 1px solid var(--borda); border-radius: 10px; }
+.flashcard.virado { background: var(--fundo-2); }
+.flashcard-texto { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 20px; font-weight: 600; line-height: 1.4; }
+.flashcard.virado .flashcard-texto { font-size: 17px; font-weight: 400; }
+.flashcards-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.campo-json textarea { min-height: 260px; }
+.json-ok { color: #116329; }
+
+/* Tabelas: no site e no editor */
+.tabela-rolagem { overflow-x: auto; margin: 24px 0; }
+.markdown table { border-collapse: collapse; width: 100%; font-size: 15px; line-height: 1.5; }
+.markdown th, .markdown td { border: 1px solid var(--borda); padding: 8px 12px; text-align: left; vertical-align: top; }
+.markdown th { background: var(--fundo-2); font-weight: 600; }
+.markdown td p, .markdown th p { margin: 0; }
+.editor-visual table { margin: 16px 0; }
+.editor-visual .selectedCell { background: #e7f0fb; }
+.barra-tabela { position: static; align-items: center; border-radius: 0; background: #fafbfc; font-size: 13px; }
+.barra-editor .ferramenta { padding: 0 8px; }
+
+/* Importação e prévia no editor */
+.importacao { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0 0 24px; font-size: 14px; }
+.importacao.destaque { padding: 16px; border: 1px dashed #c4cad1; border-radius: 10px; background: var(--fundo-2); }
+.abas-conteudo { display: flex; align-items: center; gap: 4px; }
+.abas-conteudo .aba { margin-left: 8px; font: inherit; font-size: 14px; font-weight: 500; padding: 4px 12px; border: 1px solid var(--borda); border-radius: 999px; background: #fff; color: var(--texto-2); cursor: pointer; }
+.abas-conteudo .aba + .aba { margin-left: 0; }
+.abas-conteudo .aba.ativa { background: var(--texto); border-color: var(--texto); color: #fff; }
+.previa { font-weight: 400; color: var(--texto); font-size: 16px; border: 1px solid var(--borda); border-radius: 10px; padding: 32px 40px; margin-top: 8px; }
+.previa h1 { margin-top: 0; }
+.flashcard .rotulo-bloco { font-size: 13px; }

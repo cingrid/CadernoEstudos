@@ -44,7 +44,7 @@ export default function Publicacao() {
       {p.resumo && <p className="lead">{p.resumo}</p>}
       {p.capa && <img src={p.capa} alt="" className="capa-grande" />}
       <article className="markdown">
-        <Conteudo>{p.conteudo}</Conteudo>
+        <Conteudo exercicios={p.exercicios}>{p.conteudo}</Conteudo>
       </article>
       <nav className="aula-nav">{voltar}</nav>
     </main>

@@ -1,28 +1,5 @@
-// Blocos interativos escritos como código com nome no Markdown (```quiz e ```checklist).
-
-/**
- * ```quiz
- * A pergunta (pode ocupar mais de uma linha)
- * ( ) opção errada
- * (x) opção certa
- * certo: explicação para quem acertou
- * errado: dica para quem errou
- * ```
- */
-export function lerQuiz(texto) {
-  const pergunta = []
-  const opcoes = []
-  let certo = ''
-  let errado = ''
-  for (const linha of texto.split('\n').map((l) => l.trim()).filter(Boolean)) {
-    const opcao = linha.match(/^\(\s*([xX]?)\s*\)\s*(.+)$/)
-    if (opcao) opcoes.push({ texto: opcao[2], certa: opcao[1] !== '' })
-    else if (/^certo:/i.test(linha)) certo = linha.replace(/^certo:\s*/i, '')
-    else if (/^errado:/i.test(linha)) errado = linha.replace(/^errado:\s*/i, '')
-    else pergunta.push(linha)
-  }
-  return { pergunta: pergunta.join(' '), opcoes, certo, errado }
-}
+// Blocos com nome no Markdown: ```checklist vira lista de marcar e ```exercicios marca onde entram
+// o quiz e os flashcards da aula (que vêm do JSON de exercícios, não do texto).
 
 /** Um item por linha; aceita também "- [ ] item". */
 export const lerChecklist = (texto) =>

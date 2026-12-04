@@ -10,7 +10,8 @@ public record PublicacaoDetalhe(
         String conteudo,
         Instant publicadoEm,
         Instant atualizadoEm,
-        String capa) {
+        String capa,
+        Exercicios exercicios) {
 
     static PublicacaoDetalhe de(Publicacao p) {
         return new PublicacaoDetalhe(
@@ -21,6 +22,7 @@ public record PublicacaoDetalhe(
                 p.getConteudo(),
                 p.getPublicadoEm(),
                 p.getAtualizadoEm(),
-                p.getCapa());
+                p.getCapa(),
+                p.getExercicios());
     }
 }

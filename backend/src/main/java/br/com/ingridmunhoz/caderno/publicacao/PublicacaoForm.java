@@ -1,5 +1,6 @@
 package br.com.ingridmunhoz.caderno.publicacao;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -16,5 +17,6 @@ public record PublicacaoForm(
         @NotBlank String conteudo,
         @Size(max = 1000)
         @Pattern(regexp = "https://\\S+", message = "a capa precisa ser um endereço https")
-        String capa) {
+        String capa,
+        @Valid Exercicios exercicios) {
 }
