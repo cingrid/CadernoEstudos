@@ -1,6 +1,7 @@
 import { Editor } from '@tiptap/core'
 import { extensoes } from './extensoes'
 import { enviarArquivo } from './apiAdmin'
+import { extrairFlashcards } from './extrairFlashcards'
 
 export const TIPOS_IMPORTAVEIS = '.md,.markdown,text/markdown,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
@@ -67,10 +68,20 @@ async function lerWord(arquivo, aoProgredir) {
   return { titulo, conteudo: noFormatoDoEditor(doc.body.innerHTML, 'html'), imagens: enviadas, avisos }
 }
 
-/** Lê um .md ou .docx e devolve { titulo, conteudo (Markdown), imagens, avisos }. */
-export async function importarArquivo(arquivo, aoProgredir) {
+async function lerArquivo(arquivo, aoProgredir) {
   const nome = arquivo.name.toLowerCase()
   if (nome.endsWith('.docx')) return lerWord(arquivo, aoProgredir)
   if (nome.endsWith('.md') || nome.endsWith('.markdown')) return { ...lerMarkdown(await arquivo.text()), imagens: 0, avisos: 0 }
   throw new Error('Formato não aceito. Use .md ou .docx.')
+}
+
+/**
+ * Lê um .md ou .docx e devolve { titulo, conteudo (Markdown), imagens, avisos, flashcards }.
+ * Com comFlashcards (aulas), as tabelas da seção "Flashcards" viram flashcards e saem do texto.
+ */
+export async function importarArquivo(arquivo, aoProgredir, { comFlashcards = false } = {}) {
+  const lido = await lerArquivo(arquivo, aoProgredir)
+  if (!comFlashcards) return { ...lido, flashcards: [] }
+  const { conteudo, flashcards } = extrairFlashcards(lido.conteudo)
+  return { ...lido, conteudo, flashcards }
 }

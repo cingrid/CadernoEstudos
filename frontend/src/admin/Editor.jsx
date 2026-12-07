@@ -133,9 +133,14 @@ function Editor({ id }) {
     setErro(null)
     setAviso(null)
     try {
-      const { titulo, conteudo, imagens, avisos } = await importarArquivo(arquivo, (andamento) => setImportacao({ andamento }))
+      const { titulo, conteudo, imagens, avisos, flashcards } = await importarArquivo(arquivo, (andamento) => setImportacao({ andamento }), { comFlashcards: form.tipo === 'AULA' })
       setForm((atual) => {
         const novo = { ...atual, conteudo }
+        if (flashcards.length) {
+          // Os flashcards do arquivo substituem os da aula; o quiz que já estava no JSON fica.
+          const quiz = lerExercicios(atual.exerciciosTexto).dados?.quiz ?? []
+          novo.exerciciosTexto = JSON.stringify({ quiz, flashcards }, null, 2)
+        }
         if (titulo && !atual.titulo.trim()) {
           novo.titulo = titulo.slice(0, 200)
           if (!slugManual) novo.slug = paraSlug(titulo)
@@ -144,7 +149,7 @@ function Editor({ id }) {
       })
       setVersao((v) => v + 1)
       setPrevia(true)
-      const detalhes = [imagens && `${imagens} ${imagens === 1 ? 'imagem enviada' : 'imagens enviadas'}`, avisos && `${avisos} trecho(s) com formatação que não deu para trazer`].filter(Boolean).join(' · ')
+      const detalhes = [flashcards.length && `${flashcards.length} ${flashcards.length === 1 ? 'flashcard criado' : 'flashcards criados'}`, imagens && `${imagens} ${imagens === 1 ? 'imagem enviada' : 'imagens enviadas'}`, avisos && `${avisos} trecho(s) com formatação que não deu para trazer`].filter(Boolean).join(' · ')
       setImportacao({ arquivo: arquivo.name, detalhes })
     } catch (e) {
       setImportacao({ erro: e.status === 401 ? 'Sua sessão expirou; entre de novo para enviar as imagens do documento.' : `Não foi possível importar "${arquivo.name}". ${e.message ?? ''}` })
